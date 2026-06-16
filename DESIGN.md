@@ -58,9 +58,9 @@ against the trusted Root CA.
 ### 3.2 Application-Level Security
 The server implements additional application-level security measures to protect against various attack vectors.
 
-* **Authorization:** A simple authorization is implemented at the application level by way of a hardcoded list of
-authorized client Common Names (CNs). The CN is extracted from the client certificate and compared against the
-list of allowed CNs. This ensures that only authorized clients can execute commands.
+* **Authorization:** A simple authorization smcheme is implemented at the application level by way of a hardcoded list of roles (e.g, admin and streamer).
+The client certificate will specify the role in the Organizational Unit (OU) field. Based on these two roles, admin can call all of start, stop, status, and stream. 
+While streamer can only check the status of a job and stream logs.
 
 * **Underprivileged Execution:** The server is designed to run under an unprivileged user
 account, meaning the server can be started with a user without root privileges.
@@ -70,11 +70,11 @@ This ensures an attacker cannot immediately compromise the entire host kernel as
 The contract between the client and server is defined via Protocol Buffers v3.
 
 ```proto
-ssyntax = "proto3";
+syntax = "proto3";
 
 package api;
 
-option go_package = "proto/api";
+option go_package = "linuxexec.local/proto/api";
 
 service CommandExecution {
   rpc Start(StartRequest) returns (StartResponse);
@@ -90,8 +90,7 @@ message StartRequest {
 
 message StartResponse {
   string job_id = 1;
-  repeated string cmd = 2;
-  string status = 3;
+  string status = 2;
 }
 
 message StopRequest {
@@ -99,8 +98,6 @@ message StopRequest {
 }
 
 message StopResponse {
-  bool success = 1;
-  repeated string cmd = 2;
 }
 
 message StatusRequest {
@@ -109,9 +106,8 @@ message StatusRequest {
 
 message StatusResponse {
   string state = 1; // e.g., "ACCEPTED", "RUNNING", "COMPLETED", "FAILED", "STOPPED"
-  repeated string cmd = 2;
-  int32 exit_code = 3;
-  string error = 4;
+  int32 exit_code = 2;
+  string error = 3;
 }
 
 message StreamRequest {
@@ -137,9 +133,6 @@ The worker component is the main workhorse of the system responsible for executi
 * **Streaming:** The worker streams the output of the executed commands when subscribers connect.
 It also supports late-joining subscribers to get the logs from the beginning, as well as live logs if the process is still running.
 It uses Go channels to manage the streaming of logs to multiple subscribers concurrently.
-
-* **Notifications:** There are various notifications for the worker to inform the subscribers about the state of the job (e.g., running, completed, failed).
-For example, if another client stops a running job, then the streaming subscribers will receive a notification about it.
 
 ### 5.2 Server
 The server implements a robust concurrency model to manage multiple simultaneous client requests and job executions without blocking:
