@@ -1,4 +1,4 @@
-# linux-exec (`linuxexec.local`)
+# linux-exec
 
 A Go and gRPC client/server project for executing commands and processes on Linux with mTLS certificate support.
 
@@ -27,3 +27,34 @@ Transitive modules verified in `go.sum` include `go.opentelemetry.io/otel` (`v1.
    ```bash
    go mod tidy
    go mod verify
+2. **Generate Protobuf and gRPC code:**
+   ```bash
+   make proto
+   ```
+   Generates Go and gRPC bindings from ./proto/api.proto into ./proto/api.
+
+3. **Generate mTLS certificates (for local testing):**
+   ```bash
+   make certs
+   ```
+   Generates a self-signed CA and server/client keypairs in ./certs.
+4. **Build the server and client binaries:**
+   ```bash
+   make build
+   ```
+   Compiles statically linked (CGO_ENABLED=0, -ldflags="-w -s") server and client binaries into ./bin/.
+5. **Run tests and checks:**
+
+   ```bash
+   make test
+   ```
+   Additional Makefile targets include lint, race-native, race-pure, race-stress, test-all, and clean. (Remove the TODO section in Makefile before committing if you do not want those targets in your repository.)
+
+## Usage
+After running make build, run the compiled binaries from ./bin/:
+
+```Bash
+./bin/server
+./bin/client
+```
+Pass any CLI flags, endpoints, or certificate paths supported by ./server and ./client for your setup. To remove generated binaries, protobuf files, and /tmp/jobs/*.log artifacts:
