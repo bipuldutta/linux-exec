@@ -48,7 +48,7 @@ Transitive modules verified in `go.sum` include `go.opentelemetry.io/otel` (`v1.
    ```bash
    make test
    ```
-   Additional Makefile targets include lint, race-native, race-pure, race-stress, test-all, and clean. (Remove the TODO section in Makefile before committing if you do not want those targets in your repository.)
+   Additional Makefile targets include lint, race-native, race-pure, race-stress, test-all, and clean.
 
 ## Usage
 After running make build, run the compiled binaries from ./bin/:
