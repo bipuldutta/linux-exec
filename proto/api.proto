@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package api;
+
+option go_package = "linuxexec.local/proto/api";
+
+service CommandExecution {
+  rpc Start(StartRequest) returns (StartResponse);
+  rpc Stop(StopRequest) returns (StopResponse);
+  rpc Status(StatusRequest) returns (StatusResponse);
+  rpc Stream(StreamRequest) returns (stream StreamResponse);
+}
+
+message StartRequest {
+  string executable = 1;
+  repeated string args = 2;
+}
+
+message StartResponse {
+  string job_id = 1;
+  string status = 2;
+}
+
+message StopRequest {
+  string job_id = 1;
+}
+
+message StopResponse {
+}
+
+message StatusRequest {
+  string job_id = 1;
+}
+
+message StatusResponse {
+  string state = 1; // e.g., "ACCEPTED", "RUNNING", "COMPLETED", "FAILED", "STOPPED"
+  int32 exit_code = 2;
+  string error = 3;
+}
+
+message StreamRequest {
+  string job_id = 1;
+}
+
+message StreamResponse {
+  bytes output = 1;
+}
